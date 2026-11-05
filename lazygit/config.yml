@@ -8,31 +8,31 @@ git:
 gui:
   theme:
     activeBorderColor:
-      - "#879a39"
+      - "#eddd8e"
       - bold
     inactiveBorderColor:
-      - "#4385be"
+      - "#eddd8e"
     searchingActiveBorderColor:
-      - "#8b7ec8"
+      - "#f7e99e"
       - bold
     optionsTextColor:
-      - "#878580"
+      - "#e5e5d8"
     selectedLineBgColor:
-      - "#272524"
+      - "#47454e"
     inactiveViewSelectedLineBgColor:
       - bold
     cherryPickedCommitFgColor:
-      - "#878580"
+      - "#e5e5d8"
     cherryPickedCommitBgColor:
-      - "#8b7ec8"
+      - "#f7e99e"
     markedBaseCommitFgColor:
-      - "#8b7ec8"
+      - "#f7e99e"
     markedBaseCommitBgColor:
-      - "#d14d41"
+      - "#e56c6c"
     unstagedChangesColor:
-      - "#d14d41"
+      - "#e56c6c"
     defaultFgColor:
-      - "#cecdc3"
+      - "#e5e5d8"
   useHunkModeInDiffView: true
 customCommands:
   # - key: <c-a>

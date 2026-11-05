@@ -33,3 +33,6 @@ fish_add_path $PNPM_HOME/bin
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/home/archie/google-cloud-sdk/path.fish.inc' ]; . '/home/archie/google-cloud-sdk/path.fish.inc'; end
+
+# Pi
+fish_add_path "/home/archie/.pi/agent/bin"

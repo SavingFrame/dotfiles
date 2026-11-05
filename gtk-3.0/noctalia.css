@@ -4,45 +4,45 @@
 * stylelint-disable at-rule-no-unknown
 */
 
-@define-color accent_color #879a39;
-@define-color accent_bg_color #879a39;
-@define-color accent_fg_color #1a1e0c;
+@define-color accent_color #eddd8e;
+@define-color accent_bg_color #eddd8e;
+@define-color accent_fg_color #303030;
 
-@define-color destructive_bg_color #d14d41;
-@define-color destructive_fg_color #261312;
+@define-color destructive_bg_color #e56c6c;
+@define-color destructive_fg_color #2b2b33;
 
-@define-color error_bg_color #d14d41;
-@define-color error_fg_color #261312;
+@define-color error_bg_color #e56c6c;
+@define-color error_fg_color #2b2b33;
 
-@define-color window_bg_color #100f0f;
-@define-color window_fg_color #cecdc3;
+@define-color window_bg_color #2d2b33;
+@define-color window_fg_color #e5e5d8;
 
-@define-color view_bg_color #100f0f;
-@define-color view_fg_color #cecdc3;
+@define-color view_bg_color #2d2b33;
+@define-color view_fg_color #e5e5d8;
 
-@define-color headerbar_bg_color #1c1b1a;
-@define-color headerbar_fg_color #cecdc3;
+@define-color headerbar_bg_color #3d3b43;
+@define-color headerbar_fg_color #e5e5d8;
 @define-color headerbar_backdrop_color @window_bg_color;
 
-@define-color popover_bg_color #1c1b1a;
-@define-color popover_fg_color #cecdc3;
+@define-color popover_bg_color #3d3b43;
+@define-color popover_fg_color #e5e5d8;
 
-@define-color card_bg_color #1c1b1a;
-@define-color card_fg_color #cecdc3;
+@define-color card_bg_color #3d3b43;
+@define-color card_fg_color #e5e5d8;
 
-@define-color dialog_bg_color #100f0f;
-@define-color dialog_fg_color #cecdc3;
+@define-color dialog_bg_color #2d2b33;
+@define-color dialog_fg_color #e5e5d8;
 
-@define-color overview_bg_color #1c1b1a;
-@define-color overview_fg_color #cecdc3;
+@define-color overview_bg_color #3d3b43;
+@define-color overview_fg_color #e5e5d8;
 
-@define-color sidebar_bg_color #1c1b1a;
-@define-color sidebar_fg_color #cecdc3;
+@define-color sidebar_bg_color #3d3b43;
+@define-color sidebar_fg_color #e5e5d8;
 @define-color sidebar_backdrop_color @window_bg_color;
 @define-color sidebar_border_color @window_bg_color;
 
-@define-color secondary_sidebar_bg_color #100f0f;
-@define-color secondary_sidebar_fg_color #cecdc3;
+@define-color secondary_sidebar_bg_color #2d2b33;
+@define-color secondary_sidebar_fg_color #e5e5d8;
 
 /* Focused selection states */
 @define-color theme_selected_bg_color @accent_bg_color;
