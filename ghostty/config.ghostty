@@ -1,7 +1,7 @@
 # font-family = "JetBrainsMono Nerd Font Mono"
 font-family = "Iosevka Custom"
 
-font-size = 14
+font-size = 11
 # theme = Kanagawa Wave
 # theme = Ayu
 theme = noctalia
@@ -28,7 +28,7 @@ mouse-hide-while-typing = true
 window-inherit-working-directory = true
 # config-file = non_tmux_config
 shell-integration = fish
-command = fish
+command = nu
 app-notifications = no-clipboard-copy,no-config-reload
 clipboard-write=allow
 clipboard-read=allow

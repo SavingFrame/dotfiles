@@ -14,85 +14,74 @@ dir="$HOME/.config/rofi/powermenu/type-4"
 theme='style-5'
 
 # CMDs
-uptime="`uptime -p | sed -e 's/up //g'`"
-host=`hostname`
+uptime=$(uptime -p)
+uptime=${uptime#up }
 
-# Options
-shutdown=''
-reboot=''
-lock=''
-suspend=''
-logout=''
-yes=''
-no=''
+# Same order as the Noctalia session menu.
+actions=(lock logout suspend reboot shutdown)
+icons=('' '' '' '' '')
 
 # Rofi CMD
 rofi_cmd() {
-	rofi -dmenu \
+	rofi -dmenu -no-custom -markup-rows -format i \
+		-kb-custom-1 '1' -kb-custom-2 '2' -kb-custom-3 '3' \
+		-kb-custom-4 '4' -kb-custom-5 '5' \
 		-p "Goodbye ${USER}" \
 		-mesg "Uptime: $uptime" \
-		-theme ${dir}/${theme}.rasi
+		-theme "$dir/$theme.rasi"
 }
 
-# Confirmation CMD
-confirm_cmd() {
-	rofi -dmenu \
-		-p 'Confirmation' \
-		-mesg 'Are you Sure?' \
-		-theme ${dir}/shared/confirm.rasi
+# Number each tile without replacing its Feather glyph.
+menu_rows() {
+	local i
+	for i in "${!icons[@]}"; do
+		printf '<span font_desc="Sans Bold 14">%d</span> %s\n' "$((i + 1))" "${icons[i]}"
+	done
 }
 
-# Ask for confirmation
-confirm_exit() {
-	echo -e "$yes\n$no" | confirm_cmd
-}
-
-# Pass variables to rofi dmenu
-run_rofi() {
-	echo -e "$lock\n$suspend\n$logout\n$reboot\n$shutdown" | rofi_cmd
-}
-
-# Execute Command
+# Execute the selected action immediately.
 run_cmd() {
-	selected="$(confirm_exit)"
-	if [[ "$selected" == "$yes" ]]; then
-		if [[ $1 == '--shutdown' ]]; then
-			systemctl poweroff
-		elif [[ $1 == '--reboot' ]]; then
-			systemctl reboot
-		elif [[ $1 == '--suspend' ]]; then
-			mpc -q pause
-			amixer set Master mute
-			systemctl suspend
-		elif [[ $1 == '--logout' ]]; then
-			if [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
-				openbox --exit
-			elif [[ "$DESKTOP_SESSION" == 'bspwm' ]]; then
-				bspc quit
-			elif [[ "$DESKTOP_SESSION" == 'i3' ]]; then
-				i3-msg exit
-			elif [[ "$DESKTOP_SESSION" == 'plasma' ]]; then
-				qdbus org.kde.ksmserver /KSMServer logout 0 0 0
-			elif [[ "$DESKTOP_SESSION" == 'hyprland' ]]; then
-				hyprctl dispatch exit
-			fi
+	if [[ $1 == '--shutdown' ]]; then
+		systemctl poweroff
+	elif [[ $1 == '--reboot' ]]; then
+		systemctl reboot
+	elif [[ $1 == '--suspend' ]]; then
+		systemctl suspend
+	elif [[ $1 == '--logout' ]]; then
+		if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" || "$DESKTOP_SESSION" == 'hyprland' ]]; then
+			hyprctl dispatch 'hl.dsp.exit()'
+		elif [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
+			openbox --exit
+		elif [[ "$DESKTOP_SESSION" == 'bspwm' ]]; then
+			bspc quit
+		elif [[ "$DESKTOP_SESSION" == 'i3' ]]; then
+			i3-msg exit
+		elif [[ "$DESKTOP_SESSION" == 'plasma' ]]; then
+			qdbus org.kde.ksmserver /KSMServer logout 0 0 0
 		fi
-	else
-		exit 0
 	fi
 }
 
-# Actions
-chosen="$(run_rofi)"
-case ${chosen} in
-    $shutdown)
+# A click or Enter prints the row index. Custom keybindings exit with 10–14.
+status=0
+index=$(menu_rows | rofi_cmd) || status=$?
+case $status in
+	0) [[ $index =~ ^[0-4]$ ]] || exit 0 ;;
+	10|11|12|13|14) index=$((status - 10)) ;;
+	*) exit 0 ;;
+esac
+
+case ${actions[index]} in
+    shutdown)
 		run_cmd --shutdown
         ;;
-    $reboot)
+    reboot)
 		run_cmd --reboot
         ;;
-    $lock)
-		if [[ -x '/usr/bin/betterlockscreen' ]]; then
+    lock)
+		if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" || "$DESKTOP_SESSION" == 'hyprland' ]]; then
+			loginctl lock-session
+		elif [[ -x '/usr/bin/betterlockscreen' ]]; then
 			betterlockscreen -l
 		elif [[ -x '/usr/bin/i3lock' ]]; then
 			i3lock
@@ -100,10 +89,10 @@ case ${chosen} in
 			hyprlock
 		fi
         ;;
-    $suspend)
+    suspend)
 		run_cmd --suspend
         ;;
-    $logout)
+    logout)
 		run_cmd --logout
         ;;
 esac

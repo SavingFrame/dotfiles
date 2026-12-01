@@ -1,3 +1,14 @@
+hl.window_rule({
+	name = "telegram-media-viewer",
+	match = {
+		class = "^org[.]telegram[.]desktop$",
+		title = "^Media viewer$",
+	},
+
+	float = true,
+	opacity = "override 1.0 override 1.0 override 1.0",
+})
+
 local suppressMaximizeRule = hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.
 	name = "suppress-maximize-events",
@@ -44,20 +55,31 @@ hl.window_rule({
 	pin = true,
 })
 
-hl.window_rule({
-	name = "zen-picture-in-picture",
-	match = {
-		class = "zen",
-		title = "Picture-in-Picture",
-	},
+local function pip_rule(name, match)
+	hl.window_rule({
+		name = name,
+		match = match,
 
-	float = true,
-	pin = true,
-	persistent_size = true,
-	no_initial_focus = true,
-	content = "video",
-	move = "((monitor_w*0.81)) ((monitor_h*0.81))",
-	opacity = "override 1.0 override 1.0 override 1.0",
+		float = true,
+		pin = true,
+		persistent_size = true,
+		no_initial_focus = true,
+		content = "video",
+		move = "((monitor_w*0.81)) ((monitor_h*0.81))",
+		opacity = "override 1.0 override 1.0 override 1.0",
+		force_rgbx = true,
+		no_anim = true,
+	})
+end
+
+pip_rule("picture-in-picture", {
+	initial_title = "(?i)^Picture[- ]in[- ]picture$",
+})
+
+pip_rule("helium-meet-pip", {
+	class = "^helium$",
+	-- Regular Meet windows append " - Helium" to the quoted meeting title.
+	initial_title = '^Meet: ".*"$',
 })
 
 hl.window_rule({
@@ -77,37 +99,6 @@ hl.window_rule({
 		title = ".+YouTube.+",
 	},
 
-	opacity = "override 1.0 override 1.0 override 1.0",
-})
-
-hl.window_rule({
-	name = "helium-picture-in-picture",
-	match = {
-		class = "helium",
-		title = "Picture-in-Picture",
-	},
-
-	float = true,
-	pin = true,
-	persistent_size = true,
-	no_initial_focus = true,
-	content = "video",
-	move = "((monitor_w*0.81)) ((monitor_h*0.81))",
-	opacity = "override 1.0 override 1.0 override 1.0",
-})
-
-hl.window_rule({
-	name = "helium-picture-in-picture2",
-	match = {
-		title = "Picture in picture",
-	},
-
-	float = true,
-	pin = true,
-	persistent_size = true,
-	no_initial_focus = true,
-	content = "video",
-	move = "((monitor_w*0.81)) ((monitor_h*0.81))",
 	opacity = "override 1.0 override 1.0 override 1.0",
 })
 
@@ -177,16 +168,6 @@ hl.layer_rule({
 	no_anim = true,
 })
 
-hl.layer_rule({
-	name = "noctalia",
-	match = {
-		namespace = "^noctalia-(bar-.+|notification|dock|panel)$",
-	},
-	ignore_alpha = 0.5,
-	blur = true,
-	blur_popups = true,
-})
-
 -- Hyprland-run windowrule
 hl.window_rule({
 	name = "move-hyprland-run",
@@ -201,6 +182,17 @@ hl.workspace_rule({ workspace = "2", monitor = "DP-3", persistent = true })
 hl.workspace_rule({ workspace = "3", monitor = "DP-3", persistent = true })
 hl.workspace_rule({ workspace = "4", monitor = "DP-3", persistent = true })
 hl.workspace_rule({ workspace = "5", monitor = "DP-3", persistent = true })
+
+hl.window_rule({
+	name = "wow-opacity",
+	-- The game and Battle.net share a class, so match the game title too.
+	match = {
+		class = "^steam_app_faugus5dd8f7d6$",
+		initial_title = "^World of Warcraft$",
+	},
+
+	opacity = "override 1.0 override 1.0 override 1.0",
+})
 
 hl.window_rule({
 	name = "minecraft-opacity",

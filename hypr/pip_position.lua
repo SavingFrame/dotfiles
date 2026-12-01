@@ -17,7 +17,7 @@ local function ensure_state_dir()
 end
 
 local function parse_line(line)
-	local key, x, y = line:match("^(%S+)%s+(-?%d+)%s+(-?%d+)$")
+	local key, x, y = line:match("^(.+)%s+(-?%d+)%s+(-?%d+)$")
 	if key and x and y then
 		state[key] = { x = tonumber(x), y = tonumber(y) }
 	end
@@ -46,8 +46,6 @@ local function sorted_keys(t)
 end
 
 local function save_state()
-	ensure_state_dir()
-
 	local lines = {}
 	for _, key in ipairs(sorted_keys(state)) do
 		local pos = state[key]
@@ -95,8 +93,14 @@ local function monitor_name(window)
 	return "unknown"
 end
 
+local function is_meet_pip(window)
+	return window.class == "helium" and (window.initial_title or ""):match('^Meet: ".*"$') ~= nil
+end
+
 local function state_key(window)
-	return table.concat({ monitor_name(window), window.class or "", window.title or "" }, "|")
+	-- Meeting names vary, so share a stable key across calls.
+	local title = is_meet_pip(window) and "google-meet-pip" or window.initial_title
+	return table.concat({ monitor_name(window), window.class or "", title }, "|")
 end
 
 local function is_pip(window)
@@ -104,14 +108,8 @@ local function is_pip(window)
 		return false
 	end
 
-	local title = window.title or ""
-	local class = window.class or ""
-
-	if title == "Picture-in-Picture" then
-		return class == "zen" or class == "helium"
-	end
-
-	return title == "Picture in picture"
+	local title = (window.initial_title or ""):lower()
+	return is_meet_pip(window) or title:match("^picture[ %-]in[ %-]picture$") ~= nil
 end
 
 local function clamp_to_monitor(window, pos)
@@ -180,6 +178,7 @@ local function remember_all_positions()
 end
 
 function M.setup()
+	ensure_state_dir()
 	load_state()
 
 	hl.on("window.open", function(window)

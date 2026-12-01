@@ -10,7 +10,7 @@ application/xhtml+xml=helium-profile-chooser.desktop
 application/x-extension-xhtml=helium-profile-chooser.desktop
 application/x-extension-xht=helium-profile-chooser.desktop
 x-scheme-handler/discord=vesktop.desktop
-x-scheme-handler/mailto=userapp-Thunderbird-KKI072.desktop
+x-scheme-handler/mailto=helium.desktop
 message/rfc822=userapp-Thunderbird-KKI072.desktop
 x-scheme-handler/mid=userapp-Thunderbird-KKI072.desktop
 x-scheme-handler/terminal=com.mitchellh.ghostty.desktop
@@ -37,6 +37,9 @@ image/jxl=imv-dir.desktop
 image/qoi=imv-dir.desktop
 x-scheme-handler/bitwarden=bitwarden.desktop
 x-scheme-handler/codex=chatgpt.desktop
+x-scheme-handler/about=helium.desktop
+x-scheme-handler/unknown=helium.desktop
+text/csv=visidata.desktop
 
 [Added Associations]
 x-scheme-handler/http=helium-profile-chooser.desktop;helium.desktop;
@@ -57,3 +60,4 @@ audio/flac=mpv.desktop;
 application/pdf=com.google.Chrome.desktop;
 image/gif=helium.desktop;
 application/json=nvim.desktop;
+application/zip=xarchiver.desktop;

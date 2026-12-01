@@ -1,38 +1,34 @@
 #!/usr/bin/env bash
 
-TIMEOUT=720
-WALLPAPER_SCRIPT="$HOME/.config/hypr/scripts/wallpaper_awww.sh"
-WALLPAPER_DIR="$HOME/Pictures/wallpapers"
+interval=300
+wallpaper_script="$HOME/.config/hypr/scripts/wallpaper_awww.sh"
 
-# Kill existing wallpaper rotation processes
-for pid in $(pgrep -f "$(basename "$0")" | grep -v "^$$$"); do
-    kill "$pid" 2>/dev/null
+# Allow one rotator per Wayland session without killing other processes.
+exec 9>"${XDG_RUNTIME_DIR:?}/borderline-wallpaper-${WAYLAND_DISPLAY:?}.lock" || exit 1
+flock -n 9 || exit 0
+
+if [[ ! -x "$wallpaper_script" ]]; then
+    printf 'Wallpaper script not executable: %s\n' "$wallpaper_script" >&2
+    exit 1
+fi
+
+# Hyprland launches the daemon separately; wait for its socket.
+for ((attempt = 0; attempt < 50; attempt++)); do
+    if awww query >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.2
 done
-
-if [ ! -x "$WALLPAPER_SCRIPT" ]; then
-    echo "Wallpaper script not executable: $WALLPAPER_SCRIPT"
+if (( attempt == 50 )); then
+    printf 'awww-daemon did not become ready.\n' >&2
     exit 1
 fi
 
-if [ ! -d "$WALLPAPER_DIR" ]; then
-    echo "$WALLPAPER_DIR does not exist"
-    exit 1
-fi
-
-if [ "$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | wc -l)" -lt 1 ]; then
-    echo "The wallpaper folder must contain at least 1 image"
-    exit 1
-fi
-
+mode=init
 while true; do
-    current=""
-    [ -f "$HOME/.cache/current_wallpaper" ] && current=$(cat "$HOME/.cache/current_wallpaper" 2>/dev/null)
-
-    while [ -z "${wallpaper:-}" ] || [ "$wallpaper" = "$current" ]; do
-        wallpaper=$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | shuf -n 1)
-    done
-
-    "$WALLPAPER_SCRIPT" "$wallpaper"
-    wallpaper=""
-    sleep "$TIMEOUT"
+    started=$SECONDS
+    "$wallpaper_script" "$mode" || printf 'Could not apply wallpaper; retrying at the next rotation.\n' >&2
+    mode=random
+    elapsed=$((SECONDS - started))
+    sleep "$((elapsed < interval ? interval - elapsed : 0))"
 done

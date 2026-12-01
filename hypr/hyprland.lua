@@ -17,7 +17,22 @@
 hl.monitor({
 	output = "",
 	mode = "preferred",
-	position = "auto",
+	position = "0x0",
+	scale = "1.25",
+	supports_hdr = -1,
+})
+hl.monitor({
+	output = "DP-3",
+	mode = "preferred",
+	position = "0x0",
+	scale = "1.25",
+	supports_hdr = -1,
+	vrr = 2,
+})
+hl.monitor({
+	output = "DP-1",
+	mode = "2560x1440@300",
+	position = "3072x144",
 	scale = "1",
 	supports_hdr = -1,
 })
@@ -37,16 +52,17 @@ hl.monitor({
 --   hl.exec_cmd("waybar & hyprpaper & firefox")
 -- end)
 hl.on("hyprland.start", function()
+	hl.exec_cmd("hyprpm reload")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	-- hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("/home/archie/.config/hypr/scripts/wallpaper_rotate.sh")
 	-- hl.exec_cmd("swaync")
-	-- hl.exec_cmd("hypridle")
-	-- hl.exec_cmd("/home/archie/.config/hypr/scripts/wallpaper_rotate.sh")
-	-- hl.exec_cmd("qs -c noctalia-shell")
-	hl.exec_cmd("noctalia")
+	hl.exec_cmd("hypridle")
+	hl.exec_cmd("qs -n -c borderline-qs")
 	hl.exec_cmd("nm-applet --indicator")
 	hl.exec_cmd("blueman-applet")
-	hl.exec_cmd("vicinae server")
+	hl.exec_cmd('hyprsunset')
+	-- hl.exec_cmd("vicinae server")
 	hl.exec_cmd("systemctl --user start hyprland-session.target")
 	-- hl.exec_cmd("sleep 0.5; waybar")
 	-- hl.exec_cmd("~/walk_pushup_reminder.sh")
@@ -104,7 +120,7 @@ hl.config({
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
 
-		layout = "dwindle",
+		layout = "dwindle", -- Optional scrolling.lua overrides this when imported.
 	},
 
 	decoration = {
@@ -197,13 +213,6 @@ hl.config({
 	},
 })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
-hl.config({
-	scrolling = {
-		fullscreen_on_one_column = true,
-	},
-})
-
 ----------------
 ----  MISC  ----
 ----------------
@@ -260,6 +269,9 @@ hl.device({
 
 require("keybinds")
 
+-- Optional scrolling layout and extra shortcuts. Uncomment to override dwindle.
+-- require("scrolling")
+
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
@@ -275,6 +287,3 @@ hl.config({
 		force_zero_scaling = true,
 	},
 })
-
--- For Noctalia Color templates
-require("noctalia")

@@ -7,12 +7,13 @@ fish_add_path $HOME/.local/bin
 fish_add_path $HOME/.local/share/gem/ruby/3.4.0/bin
 fish_add_path $HOME/.spicetify
 fish_add_path $HOME/go/bin
-alias ss sesh-sessions
 alias cd z
 
+# Keep the restic FUSE mount out of zoxide's directory history.
+set -gx _ZO_EXCLUDE_DIRS "$HOME:$HOME/restic-backup:$HOME/restic-backup/*"
+
 if status is-interactive
-	bind ctrl-f 'ss'
-    starship init fish | source
+    # starship init fish | source
     zoxide init fish | source
 end
 

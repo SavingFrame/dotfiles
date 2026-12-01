@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# # Load environment variables
-# source "$HOME/dotfiles/lib/env.sh"
-
 # Cache file for holding the current wallpaper
 cache_file="$HOME/.cache/current_wallpaper"
 blurred="$HOME/.cache/blurred_wallpaper.png"
@@ -11,120 +8,75 @@ rasi_file="$HOME/.cache/current_wallpaper.rasi"
 
 WALLPAPER_ENGINE="${WALLPAPER_ENGINE:-awww}"
 
-# Use blur settings from env
-blur="50x30"
+wallpaper_dir="${WALLPAPER_DIR:-$HOME/aesthetic-wallpapers/images}"
+mode="${1:-random}"
 
-# Create cache file if not exists
-if [ ! -f $cache_file ] ;then
-    touch $cache_file
-    echo "$HOME/Pictures/wallpapers/anime-girl-countryside-scenery.png" > "$cache_file"
+if [[ -r "$cache_file" ]]; then
+    IFS= read -r current_wallpaper < "$cache_file"
 fi
 
-# Create rasi file if not exists
-if [ ! -f $rasi_file ] ;then
-    touch $rasi_file
-    echo "* { current-image: url(\"$HOME/Pictures/wallpapers/anime-girl-countryside-scenery.png\", height); }" > "$rasi_file"
-fi
+random_wallpaper() {
+    [[ -d "$wallpaper_dir" ]] || return 1
+    local -a image_types=( \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) )
 
-current_wallpaper=$(cat "$cache_file")
+    if [[ -f "$current_wallpaper" ]] && IFS= read -r -d '' wallpaper < <(
+        find "$wallpaper_dir" -type f "${image_types[@]}" ! -samefile "$current_wallpaper" -print0 | shuf -z -n 1
+    ); then
+        return 0
+    fi
 
-if [ -n "${1:-}" ] && [ -f "$1" ]; then
-    wallpaper="$1"
+    IFS= read -r -d '' wallpaper < <(
+        find "$wallpaper_dir" -type f "${image_types[@]}" -print0 | shuf -z -n 1
+    )
+}
+
+if [[ -f "$mode" ]]; then
+    wallpaper="$mode"
 else
-case $1 in
+case "$mode" in
 
-    # Load wallpaper from .cache of last session
-    "init")
-        sleep 1
-        if [ -f $cache_file ]; then
-            wallpaper=$current_wallpaper
-        else
-            wallpaper=$(find ~/Pictures/wallpapers/ -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | shuf -n 1)
+    init)
+        wallpaper="$current_wallpaper"
+        if [[ ! -f "$wallpaper" ]]; then
+            random_wallpaper
         fi
     ;;
 
     # Select wallpaper with rofi
     "select")
         sleep 0.2
-        selected=$(find "$HOME/Pictures/wallpapers/" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) \
-            | sed "s|^$HOME/Pictures/wallpapers/||" \
+        selected=$(find "$wallpaper_dir/" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) \
+            | awk -v prefix="$wallpaper_dir/" 'index($0, prefix) == 1 { print substr($0, length(prefix) + 1) }' \
             | sort -V \
             | while read -r rfile
         do
-            echo -en "$rfile\x00icon\x1f$HOME/Pictures/wallpapers/${rfile}\n"
+            printf '%s\x00icon\x1f%s/%s\n' "$rfile" "$wallpaper_dir" "$rfile"
         done | rofi -dmenu -i -replace -config ~/dotfiles/config/rofi/config-wallpaper.rasi)
         if [ ! "$selected" ]; then
             echo "No wallpaper selected"
             exit
         fi
-        wallpaper="$HOME/Pictures/wallpapers/$selected"
+        wallpaper="$wallpaper_dir/$selected"
     ;;
 
-    # Change color scheme only (keep current wallpaper)
-    "scheme")
-        sleep 0.2
-        if [ ! -f $cache_file ]; then
-            echo "No current wallpaper found"
-            exit 1
-        fi
-        wallpaper=$current_wallpaper
-
-        scheme_selected=$(echo -e "content (default)\nmonochrome (b&w)\nneutral\nvibrant\ntonal-spot\nexpressive\nfidelity\nfruit-salad\nrainbow" | rofi -dmenu -i -p "Select color scheme" -config ~/dotfiles/config/rofi/config-scheme.rasi)
-        if [ ! "$scheme_selected" ]; then
-            echo "No scheme selected"
-            exit
-        fi
-        # Extract scheme name (first word before space or parenthesis)
-        scheme_arg=$(echo "$scheme_selected" | awk '{print $1}')
-        # Override $2 with selected scheme
-        set -- "$1" "$scheme_arg"
+    random)
+        random_wallpaper
     ;;
-
-    # Randomly select wallpaper
     *)
-        wallpaper=$(find ~/Pictures/wallpapers/ -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | shuf -n 1)
+        printf 'Usage: %s [init|select|random|image-path]\n' "$0" >&2
+        exit 1
     ;;
-
 esac
 fi
 
-# -----------------------------------------------------
-# Save wallpaper path and generate colors with matugen
-# -----------------------------------------------------
-echo "$wallpaper" > "$cache_file"
-echo ":: Wallpaper: $wallpaper"
+if [[ ! -f "$wallpaper" ]]; then
+    printf 'No wallpaper found in %s\n' "$wallpaper_dir" >&2
+    exit 1
+fi
 
-# Set color scheme type (default: scheme-content)
-# Usage: wallpaper.sh [command] [scheme-type]
-# Available types: content, monochrome, neutral, tonal-spot, vibrant, expressive, fidelity, fruit-salad, rainbow
-scheme_type="${2:-content}"
-
-# Map short names to full scheme names
-case "$scheme_type" in
-    mono|monochrome) scheme_type="monochrome" ;;
-    neutral) scheme_type="neutral" ;;
-    content) scheme_type="content" ;;
-    tonal|tonal-spot) scheme_type="tonal-spot" ;;
-    vibrant) scheme_type="vibrant" ;;
-    expressive) scheme_type="expressive" ;;
-    fidelity) scheme_type="fidelity" ;;
-    fruit-salad) scheme_type="fruit-salad" ;;
-    rainbow) scheme_type="rainbow" ;;
-    *) scheme_type="content" ;;
-esac
-
-echo ":: Using color scheme: scheme-$scheme_type"
-matugen image "$wallpaper" --type "scheme-$scheme_type" --source-color-index 0
-
-# ----------------------------------------------------- 
-# get wallpaper image name
-# ----------------------------------------------------- 
-newwall=$(echo $wallpaper | sed "s|$HOME/Pictures/wallpapers/||g")
-
-# ----------------------------------------------------- 
-# Reload waybar with new colors
-# -----------------------------------------------------
-pkill waybar && hyprctl dispatch 'hl.dsp.exec_cmd("waybar")'
+wallpaper=$(realpath -- "$wallpaper") || exit 1
+mkdir -p "$HOME/.cache" || exit 1
+printf ':: Wallpaper: %s\n' "$wallpaper"
 
 # -----------------------------------------------------
 # Set the new wallpaper
@@ -136,15 +88,12 @@ transition_type="${transition_types[$RANDOM % ${#transition_types[@]}]}"
 if [ "$WALLPAPER_ENGINE" == "awww" ] ;then
     # awww
     echo ":: Using awww with transition: $transition_type"
-    # Get all connected monitors
-    monitors=$(hyprctl monitors -j | jq -r '.[].name' | tr '\n' ',' | sed 's/,$//')
-    awww img $wallpaper \
-        --outputs "$monitors" \
+    awww img "$wallpaper" \
         --transition-bezier .43,1.19,1,.4 \
         --transition-fps=60 \
         --transition-type=$transition_type \
         --transition-duration=0.7 \
-        --transition-pos "$( hyprctl cursorpos )"
+        --transition-pos "$( hyprctl cursorpos )" || exit 1
 elif [ "$WALLPAPER_ENGINE" == "hyprpaper" ] ;then
     # hyprpaper
     echo ":: Using hyprpaper"
@@ -164,14 +113,15 @@ else
     echo ":: Wallpaper Engine disabled"
 fi
 
-if [ "$1" == "init" ] ;then
-    echo ":: Init"
-else
-    sleep 1
+printf '%s\n' "$wallpaper" > "$cache_file"
+
+if ! command -v magick >/dev/null; then
+    printf 'Install ImageMagick to generate Hyprlock wallpaper images.\n' >&2
+    exit 0
 fi
 
 # -----------------------------------------------------
-# Create blurred and square wallpapers (optimized with caching)
+# Create blurred and square wallpapers
 # -----------------------------------------------------
 
 # Generate hash for caching
@@ -179,54 +129,21 @@ wallpaper_hash=$(md5sum "$wallpaper" | cut -d' ' -f1)
 cached_blur="$HOME/.cache/wallpaper_blur_${wallpaper_hash}.png"
 cached_square="$HOME/.cache/wallpaper_square_${wallpaper_hash}.png"
 
-# Check if cached versions exist
-if [[ -f "$cached_blur" && -f "$cached_square" ]]; then
-    echo ":: Using cached versions"
-    cp "$cached_blur" "$blurred"
-    cp "$cached_square" "$square"
+# Stage both images so a failed conversion leaves the existing lock images intact.
+tmp_dir=$(mktemp -d "$HOME/.cache/wallpaper.XXXXXX") || exit 1
+trap 'rm -rf -- "$tmp_dir"' EXIT
+if [[ -s "$cached_blur" && -s "$cached_square" ]]; then
+    cp "$cached_blur" "$tmp_dir/blurred.png" &&
+        cp "$cached_square" "$tmp_dir/square.png" || exit 1
 else
-    echo ":: Generating new versions"
-
-    # Run imagemagick operations in parallel with optimized settings
-    {
-        if [ ! "$blur" == "0x0" ] ;then
-            magick "$wallpaper" -filter box -quality 85 -resize 75% -blur $blur "$blurred"
-            echo ":: Created blurred version"
-        else
-            magick "$wallpaper" -filter box -quality 85 -resize 75% "$blurred"
-            echo ":: Created resized version"
-        fi
-        # Cache the result
-        cp "$blurred" "$cached_blur"
-    } &
-
-    {
-        magick "$wallpaper" -filter box -quality 85 -gravity Center -extent 1:1 "$square"
-        echo ":: Created square version"
-        # Cache the result
-        cp "$square" "$cached_square"
-    } &
-
-    # Wait for both operations to complete
-    wait
-    echo ":: Image processing complete"
+    magick "$wallpaper" -filter box -resize 75% -blur 50x30 "$tmp_dir/blurred.png" &&
+        magick "$wallpaper" -gravity Center -extent 1:1 "$tmp_dir/square.png" || exit 1
+    cp "$tmp_dir/blurred.png" "$cached_blur" &&
+        cp "$tmp_dir/square.png" "$cached_square" || exit 1
 fi
 
-
-# -----------------------------------------------------
-# Write selected wallpaper into .cache files
-# -----------------------------------------------------
-echo "$wallpaper" > "$cache_file"
-echo "* { current-image: url(\"$blurred\", height); }" > "$rasi_file"
-
-# -----------------------------------------------------
-# Send notification
-# -----------------------------------------------------
-
-if [ "$1" == "init" ] ;then
-    echo ":: Init"
-else
-fi
+mv "$tmp_dir/blurred.png" "$blurred" && mv "$tmp_dir/square.png" "$square" || exit 1
+printf '* { current-image: url("%s", height); }\n' "$blurred" > "$rasi_file"
 
 # -----------------------------------------------------
 # Set SDDM wallpaper (async - runs in background)
