@@ -26,7 +26,10 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(apps.BROWSER))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Y", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprshot -m region --raw -z | swappy -f -"))
-hl.bind("Print", hl.dsp.exec_cmd("grim -o DP-3 - | swappy -f -"))
+hl.bind("Print", hl.dsp.exec_cmd([[
+	output=$(hyprctl -j monitors | jq -er 'first(.[] | select(.focused) | .name)') &&
+		grim -o "$output" - | swappy -f -
+]]))
 hl.bind(mainMod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "C" }))
 hl.bind(mainMod .. " + V", hl.dsp.send_shortcut({ mods = "CTRL", key = "V" }))
 
