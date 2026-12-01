@@ -1,3 +1,8 @@
 [submodule "nvim"]
 	path = nvim
 	url = git@github.com:SavingFrame/lua.nvim.git
+	branch = master
+[submodule "quickshell/borderline-qs"]
+	path = quickshell/borderline-qs
+	url = git@github.com:SavingFrame/borderline-qs.git
+	branch = main
